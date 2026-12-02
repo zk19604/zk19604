@@ -16,21 +16,113 @@
   },
   "focus": ["Web Dev", "App Development", "AI/ML", "Generative AI"],
   "focus_cards": [
-    {"id": "web", "icon": "web", "title": "Web Dev", "line": "Web apps with React, Node.js and TypeScript.", "tech": ["React", "Node.js", "TypeScript"]},
-    {"id": "app", "icon": "app", "title": "App Development", "line": "Android apps with Java and Firebase.", "tech": ["Android", "Java", "Firebase"]},
-    {"id": "ml", "icon": "ml", "title": "AI/ML", "line": "Machine learning and data work in Python.", "tech": ["Python"]},
-    {"id": "genai", "icon": "genai", "title": "Generative AI", "line": "LLM-powered apps built with LangChain.", "tech": ["LangChain", "Python"]}
+    {
+      "id": "web",
+      "icon": "web",
+      "title": "Web Dev",
+      "line": "Web apps with React, Node.js and TypeScript.",
+      "tech": ["React", "Node.js", "TypeScript"]
+    },
+    {
+      "id": "app",
+      "icon": "app",
+      "title": "App Development",
+      "line": "Android apps with Java and Firebase.",
+      "tech": ["Android", "Java", "Firebase"]
+    },
+    {
+      "id": "ml",
+      "icon": "ml",
+      "title": "AI/ML",
+      "line": "Machine learning and data work in Python.",
+      "tech": ["Python"]
+    },
+    {
+      "id": "genai",
+      "icon": "genai",
+      "title": "Generative AI",
+      "line": "LLM-powered apps built with LangChain.",
+      "tech": ["LangChain", "Python"]
+    }
   ],
   "stack": [
-    ["Languages", ["C++", "JavaScript", "TypeScript", "Java", "Python", "Assembly"]],
-    ["Frameworks & Libraries", ["React", "Node.js", "Spring Boot", "Android", "LangChain"]],
-    ["Databases & Tools", ["MySQL", "MongoDB", "Firebase", "Git", "Postman"]]
+    [
+      "Languages",
+      ["C++", "JavaScript", "TypeScript", "Java", "Python", "Assembly"]
+    ],
+    [
+      "Frameworks & Libraries",
+      ["React", "Node.js", "Spring Boot", "Android", "LangChain"]
+    ],
+    [
+      "Databases & Tools",
+      ["MySQL", "MongoDB", "Firebase", "Git", "Postman"]
+    ]
   ],
-  "connect_line": "I'm always excited to collaborate on interesting projects or discuss technology. Feel free to reach out!",
   "links": {
-    "portfolio": {"label": "Portfolio", "url": "https://zk19604.github.io/portfolio/", "text": "Portfolio"},
-    "blog": {"label": "Blog", "url": "https://zk19604-blog.vercel.app/", "text": "Blog"},
-    "linkedin": {"label": "LinkedIn", "url": "https://www.linkedin.com/in/zainab-khalil-332b1831b/", "text": "LinkedIn"},
-    "email": {"label": "Email", "url": "mailto:zainab19604khalil@gmail.com", "text": "zainab19604khalil@gmail.com"}
-  }
+    "portfolio": {
+      "label": "Portfolio",
+      "url": "https://zk19604.github.io/portfolio/",
+      "text": "Portfolio"
+    },
+    "blog": {
+      "label": "Blog",
+      "url": "https://zk19604-blog.vercel.app/",
+      "text": "Blog"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/zainab-khalil-332b1831b/",
+      "text": "LinkedIn"
+    },
+    "email": {
+      "label": "Email",
+      "url": "mailto:zainab19604khalil@gmail.com",
+      "text": "zainab19604khalil@gmail.com"
+    }
+  },
+  "projects": [
+    {
+      "id": "resuflow",
+      "title": "ResuFlow",
+      "repo": "resuflow",
+      "line": "Turns a CV into a hosted portfolio site using AI.",
+      "tech": ["React", "Node.js", "MongoDB", "Gemini API"]
+    },
+    {
+      "id": "dropthedb",
+      "title": "DropTheDB",
+      "repo": "dropthedb",
+      "line": "Music social platform with Spotify search, playlists and friends.",
+      "tech": ["React", "Express", "SQL Server", "Spotify API"]
+    },
+    {
+      "id": "developer-saas",
+      "title": "developer-saas",
+      "repo": "developer-saas",
+      "line": "Rate-limited API platform with API keys, usage tracking and a live dashboard.",
+      "tech": ["TypeScript", "Redis", "GraphQL", "WebSockets"]
+    },
+    {
+      "id": "dynamic-island",
+      "title": "dynamic-island",
+      "repo": "dynamic-island",
+      "line": "A Dynamic Island for Mac with now playing, clipboard and notes.",
+      "tech": ["Swift", "macOS"]
+    },
+    {
+      "id": "deflake",
+      "title": "Deflake",
+      "repo": "deflake",
+      "line": "Agent that finds the root cause of flaky pytest tests and opens a fix PR.",
+      "tech": ["Python", "Postgres", "Docker"]
+    },
+    {
+      "id": "or-bit",
+      "title": "or-bit",
+      "repo": "or-bit",
+      "line": "Visual workflow builder for browser automation.",
+      "tech": ["Next.js", "Trigger.dev", "Stagehand"]
+    }
+  ]
 }

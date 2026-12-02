@@ -7,6 +7,14 @@
 <a href="mailto:zainab19604khalil@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-email-dark.svg"><img src="assets/badge-email-light.svg" height="44" alt="Email"></picture></a>
 </p>
 
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-snake-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-snake-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-snake-dark.svg"><img src="assets/label-snake-light.svg" width="100%" alt="My contribution graph"></picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake.svg">
+  <img alt="github contribution grid snake animation" src="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake.svg" width="100%">
+</picture>
+
 <picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/whoami-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/whoami-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg"><img src="assets/whoami-light.svg" width="100%" alt="whoami: zainab, senior CS student, FAST NUCES. BS Computer Science, GPA 3.78/4.0. Focus: Web Dev, App Development, AI/ML, Generative AI."></picture>
 
 <picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-focus-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-focus-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-focus-dark.svg"><img src="assets/label-focus-light.svg" width="100%" alt="What I'm focused on"></picture>
@@ -18,22 +26,17 @@
 <a href="https://zk19604.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/focus-genai-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/focus-genai-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/focus-genai-dark.svg"><img src="assets/focus-genai-light.svg" width="49%" alt="Generative AI: LLM-powered apps built with LangChain."></picture></a>
 </p>
 
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-projects-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-projects-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-projects-dark.svg"><img src="assets/label-projects-light.svg" width="100%" alt="Projects"></picture>
+
+<p align="center">
+<a href="https://github.com/zk19604/resuflow"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-resuflow-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-resuflow-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-resuflow-dark.svg"><img src="assets/project-resuflow-light.svg" width="49%" alt="ResuFlow: Turns a CV into a hosted portfolio site using AI."></picture></a>
+<a href="https://github.com/zk19604/dropthedb"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-dropthedb-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-dropthedb-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-dropthedb-dark.svg"><img src="assets/project-dropthedb-light.svg" width="49%" alt="DropTheDB: Music social platform with Spotify search, playlists and friends."></picture></a>
+<a href="https://github.com/zk19604/developer-saas"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-developer-saas-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-developer-saas-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-developer-saas-dark.svg"><img src="assets/project-developer-saas-light.svg" width="49%" alt="developer-saas: Rate-limited API platform with API keys, usage tracking and a live dashboard."></picture></a>
+<a href="https://github.com/zk19604/dynamic-island"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-dynamic-island-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-dynamic-island-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-dynamic-island-dark.svg"><img src="assets/project-dynamic-island-light.svg" width="49%" alt="dynamic-island: A Dynamic Island for Mac with now playing, clipboard and notes."></picture></a>
+<a href="https://github.com/zk19604/deflake"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-deflake-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-deflake-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-deflake-dark.svg"><img src="assets/project-deflake-light.svg" width="49%" alt="Deflake: Agent that finds the root cause of flaky pytest tests and opens a fix PR."></picture></a>
+<a href="https://github.com/zk19604/or-bit"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/project-or-bit-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/project-or-bit-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-or-bit-dark.svg"><img src="assets/project-or-bit-light.svg" width="49%" alt="or-bit: Visual workflow builder for browser automation."></picture></a>
+</p>
+
 <picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-stack-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-stack-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-stack-dark.svg"><img src="assets/label-stack-light.svg" width="100%" alt="Tech stack"></picture>
 
 <picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/stack-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/stack-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Tech stack. Languages: C++, JavaScript, TypeScript, Java, Python, Assembly. Frameworks &amp; Libraries: React, Node.js, Spring Boot, Android, LangChain. Databases &amp; Tools: MySQL, MongoDB, Firebase, Git, Postman."></picture>
-
-<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-snake-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-snake-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-snake-dark.svg"><img src="assets/label-snake-light.svg" width="100%" alt="My contribution graph"></picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake.svg">
-  <img alt="github contribution grid snake animation" src="https://raw.githubusercontent.com/zk19604/zk19604/output/github-contribution-grid-snake.svg" width="100%">
-</picture>
-
-<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/label-connect-phone-dark.svg"><source media="(max-width: 600px)" srcset="assets/label-connect-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/label-connect-dark.svg"><img src="assets/label-connect-light.svg" width="100%" alt="Let's connect"></picture>
-
-<p align="center">I'm always excited to collaborate on interesting projects or discuss technology. Feel free to reach out!</p>
-
-<p align="center"><sub><a href="mailto:zainab19604khalil@gmail.com">zainab19604khalil@gmail.com</a> · <a href="https://www.linkedin.com/in/zainab-khalil-332b1831b/">LinkedIn</a> · <a href="https://zk19604.github.io/portfolio/">Portfolio</a> · <a href="https://zk19604-blog.vercel.app/">Blog</a></sub></p>
-
-<p align="center"><sub>Drawn in a sticker-board style, inspired by <a href="https://github.com/ZazaGdev">ZazaGdev</a> · built by <code>scripts/build.py</code></sub></p>

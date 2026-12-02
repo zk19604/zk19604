@@ -396,6 +396,34 @@ def focus_cards(p, theme, phone):
         make(f"focus-{item['id']}", theme, phone, W, f"{item['title']}: {item['line']}", draw, fixed_h=hmax)
 
 
+# ---- project cards (2 per row)
+def project_cards(p, theme, phone):
+    W = 220 if phone else 440
+    ts, ds, cs, ch = (17, 13, 11, 22) if phone else (26, 16, 12.5, 26)
+    pad = 14 if phone else 22
+
+    def layout(i, item, s):
+        inner = W - 8 - pad * 2
+        x, y = 4 + pad, 4 + pad
+        s.text(x, y + ts * 0.8, item["title"], "f700", ts, "text")
+        y += ts + (10 if phone else 14)
+        for ln in wrap(item["line"], "f500", ds, inner):
+            s.text(x, y + ds, ln, "f500", ds, "text")
+            y += ds + 6
+        y += 10
+        return s.flow(x, y, inner, item["tech"], cs, ch, 6, start=i + 1, pad=9, r=7, shadow=2, sw=1.5)
+
+    # equal heights across all the cards of a variant
+    hmax = max(layout(i, it, Svg(W, 2000, theme, "")) for i, it in enumerate(p["projects"])) + pad + 4
+    for i, item in enumerate(p["projects"]):
+        def draw(s, i=i, item=item):
+            s.card(4, 4, W - 14, hmax - 14, PASTELS[i % len(PASTELS)], 18, 6, 2.5)
+            layout(i, item, s)
+            s.bottom = hmax
+
+        make(f"project-{item['id']}", theme, phone, W, f"{item['title']}: {item['line']}", draw, fixed_h=hmax)
+
+
 # ---- tech stack
 def stack(p, theme, phone):
     W = 440 if phone else 880
@@ -435,6 +463,11 @@ def readme(p):
     for key in ("portfolio", "blog", "linkedin", "email"):
         out.append(f'<a href="{L[key]["url"]}">' + picture(f"badge-{key}", L[key]["label"], height=44, phone=False) + "</a>")
     out.append("</p>\n")
+    out.append(picture("label-snake", "My contribution graph") + "\n")
+    base = f"https://raw.githubusercontent.com/{p['user']}/{p['user']}/output"
+    out.append(f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{base}/github-contribution-grid-snake-dark.svg">\n'
+               f'  <source media="(prefers-color-scheme: light)" srcset="{base}/github-contribution-grid-snake.svg">\n'
+               f'  <img alt="github contribution grid snake animation" src="{base}/github-contribution-grid-snake.svg" width="100%">\n</picture>\n')
     wh = p["whoami"]
     out.append(picture("whoami", f"whoami: {wh['handle']}, {wh['role']}, {wh['school']}. {wh['degree']}, GPA {p['gpa']}. "
                        f"Focus: {', '.join(p['focus'])}.") + "\n")
@@ -443,18 +476,14 @@ def readme(p):
     for item in p["focus_cards"]:
         out.append(f'<a href="{L["portfolio"]["url"]}">' + picture(f"focus-{item['id']}", f"{item['title']}: {item['line']}", "49%") + "</a>")
     out.append("</p>\n")
+    out.append(picture("label-projects", "Projects") + "\n")
+    out.append('<p align="center">')
+    for item in p["projects"]:
+        out.append(f'<a href="https://github.com/{p["user"]}/{item["repo"]}">'
+                   + picture(f"project-{item['id']}", f"{item['title']}: {item['line']}", "49%") + "</a>")
+    out.append("</p>\n")
     out.append(picture("label-stack", "Tech stack") + "\n")
     out.append(picture("stack", "Tech stack. " + " ".join(f"{n}: {', '.join(i)}." for n, i in p["stack"])) + "\n")
-    out.append(picture("label-snake", "My contribution graph") + "\n")
-    base = f"https://raw.githubusercontent.com/{p['user']}/{p['user']}/output"
-    out.append(f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{base}/github-contribution-grid-snake-dark.svg">\n'
-               f'  <source media="(prefers-color-scheme: light)" srcset="{base}/github-contribution-grid-snake.svg">\n'
-               f'  <img alt="github contribution grid snake animation" src="{base}/github-contribution-grid-snake.svg" width="100%">\n</picture>\n')
-    out.append(picture("label-connect", "Let's connect") + "\n")
-    out.append(f'<p align="center">{p["connect_line"]}</p>\n')
-    out.append('<p align="center"><sub>' + " · ".join(f'<a href="{L[k]["url"]}">{L[k]["text"]}</a>' for k in ("email", "linkedin", "portfolio", "blog"))
-               + "</sub></p>\n")
-    out.append(f'<p align="center"><sub>Drawn in a sticker-board style, inspired by <a href="https://github.com/ZazaGdev">ZazaGdev</a> · built by <code>scripts/build.py</code></sub></p>\n')
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf8") as f:
         f.write("\n".join(out))
 
@@ -471,10 +500,11 @@ def main():
             whoami(p, theme, phone)
             stack(p, theme, phone)
             focus_cards(p, theme, phone)
+            project_cards(p, theme, phone)
             label(p, "focus", "What I'm focused on", "lx", theme, phone)
             label(p, "stack", "Tech stack", "li", theme, phone)
             label(p, "snake", "Contribution graph", "rd", theme, phone)
-            label(p, "connect", "Let's connect", "x", theme, phone)
+            label(p, "projects", "Projects", "x", theme, phone)
         badge(p, "portfolio", "Portfolio", "pop", theme)
         badge(p, "blog", "Blog", "lx", theme)
         badge(p, "linkedin", "LinkedIn", "li", theme)
