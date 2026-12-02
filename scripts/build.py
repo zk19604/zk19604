@@ -4,11 +4,13 @@
     pip install -r scripts/requirements.txt
     python scripts/build.py
 
-No network, no secrets. Every picture comes in light + dark, and a phone-width version of each
+No network, no secrets. The contribution graphs are drawn from scripts/contrib.json, which
+scripts/fetch.py refreshes from the public contributions page. Every picture comes in light + dark, and a phone-width version of each
 (GitHub swaps them with <picture> media queries), so text stays readable on small screens.
 Fonts are subset and embedded in each SVG because GitHub does not load web fonts for <img>.
 """
 import base64, io, json, math, os, sys
+from datetime import date, timedelta
 from collections import defaultdict
 from xml.sax.saxutils import escape
 
@@ -98,7 +100,7 @@ class Svg:
     def add(self, s):
         self.parts.append(s)
 
-    def text(self, x, y, s, font="f700", size=16, fill="text", anchor="start"):
+    def text(self, x, y, s, font="f700", size=16, fill="text", anchor="start", extra=""):
         self.used[font].update(s)
         w = text_width(s, font, size)
         left = x - w if anchor == "end" else x - w / 2 if anchor == "middle" else x
@@ -106,7 +108,7 @@ class Svg:
             self.overflow.append(s)
         fam, wt, _ = FONTS[font]
         self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-weight="{wt}" font-size="{size}" '
-                 f'fill="{self.col(fill)}" text-anchor="{anchor}" xml:space="preserve">{escape(s)}</text>')
+                 f'fill="{self.col(fill)}" text-anchor="{anchor}" xml:space="preserve" {extra}>{escape(s)}</text>')
         return w
 
     def rect(self, x, y, w, h, fill="card", r=0, stroke=None, sw=2, extra=""):
@@ -443,6 +445,161 @@ def stack(p, theme, phone):
     make("stack", theme, phone, W, "Tech stack. " + " ".join(f"{n}: {', '.join(i)}." for n, i in p["stack"]), draw, pad=4)
 
 
+# ---------------------------------------------------------------- contribution graphs
+# Drawn like GitHub's graph (weeks as columns, Sunday on top) with the day's count printed in every cell.
+# "6m" is the last 26 weeks; "12m" is the whole saved calendar, cut into stacked rows. On a phone the
+# 6-month graph turns on its side (a week per row) so every count stays big enough to read.
+def mix(a, b, t):
+    """t of colour a over colour b (both #rrggbb), like CSS color-mix."""
+    a = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * t + y * (1 - t)):02x}" for x, y in zip(a, b))
+
+
+def _lum(hexc):
+    c = [int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def ink_on(fill):
+    """The dark ink or the white card colour, whichever reads better on `fill`."""
+    def contrast(a):
+        la, lb = sorted((_lum(a), _lum(fill)), reverse=True)
+        return (la + 0.05) / (lb + 0.05)
+    return max((LIGHT["line"], LIGHT["card"]), key=contrast)
+
+
+def sunday_of(d):
+    return d - timedelta(days=(d.weekday() + 1) % 7)
+
+
+def level_of(count, top):
+    if count <= 0 or top <= 0:
+        return 0
+    return min(4, max(1, math.ceil(4 * count / top)))
+
+
+def count_text(count, maxw, size):
+    """(text, size) for a day's count that fits `maxw`: shrink a long number a little, then use 1.2k."""
+    txt = f"{count / 1000:.1f}k" if count >= 1000 else str(count)
+    while text_width(txt, "m500", size) > maxw and size > 7:
+        size -= 0.5
+    return txt, size
+
+
+class Dim:
+    """Sizes of one layout. px/py: the pitch of a column and a row; cw/ch: the cell; rows: stacked blocks;
+    num: the font size of the count inside a cell; side: weeks run down the page."""
+    def __init__(self, W, cx, card_w, px, py, cw, ch, rx, label, head, rows=1, num=0, side=False):
+        self.W, self.cx, self.card_w = W, cx, card_w
+        self.px, self.py, self.cw, self.ch, self.rx = px, py, cw, ch, rx
+        self.label, self.head, self.rows, self.num, self.side = label, head, rows, num, side
+
+
+GRAPH_DIMS = {  # (kind, phone)
+    ("6m", False): Dim(880, 28, 824, 30.5, 32, 28, 28, 6, 16, 24, num=13),            # 26 columns
+    ("12m", False): Dim(880, 32, 816, 29, 29, 26, 26, 5, 15, 22, rows=2, num=12),     # two rows of 27 columns
+    ("6m", True): Dim(440, 26, 388, 44, 42, 40, 36, 8, 16, 30, num=19, side=True),
+    ("12m", True): Dim(440, 26, 388, 25.2, 25.2, 23, 23, 4, 15, 30, rows=4, num=12),  # four rows of 14 columns
+}
+SIDE_LABELS = 46          # width of the month column of a sideways graph
+BLOCK_GAP = 14            # between stacked blocks
+
+
+def graph_cells(contrib, kind):
+    """([(date, count)], heading words) for "6m" or "12m". Today is the last day in the saved calendar."""
+    days = {date.fromisoformat(k): v for k, v in contrib["days"].items()}
+    today = max(days)
+    start, words = (sunday_of(today) - timedelta(weeks=25), "in the last 6 months") if kind == "6m" else (min(days), "in the last 12 months")
+    cells = [(start + timedelta(days=i), days.get(start + timedelta(days=i), 0)) for i in range((today - start).days + 1)]
+    return cells, words
+
+
+def graph_title(contrib, kind):
+    cells, words = graph_cells(contrib, kind)
+    total = sum(c for _, c in cells)
+    return total, f"{total:,} contribution{'' if total == 1 else 's'} {words}"
+
+
+def graph(contrib, kind, theme, phone):
+    dim = GRAPH_DIMS[(kind, phone)]
+    cells, _ = graph_cells(contrib, kind)
+    total, title = graph_title(contrib, kind)
+    start = cells[0][0]
+    base = sunday_of(start)
+    ncols = (cells[-1][0] - base).days // 7 + 1
+    per = math.ceil(ncols / dim.rows)
+    bh = dim.label + 8 + (per if dim.side else 7) * dim.py
+    head_h = dim.head + (24 if phone else 0)          # on a phone the words go on a second line
+    inner = 16 + head_h + 14 + dim.rows * bh + (dim.rows - 1) * BLOCK_GAP + 12 + 24 + 14
+    s = Svg(dim.W, int(inner + 2 * 28), theme, title)
+    s.board()
+    x, y = dim.cx, 28
+    s.rect(x + 4, y + 4, dim.card_w, inner, "line", 16)
+    s.rect(x, y, dim.card_w, inner, "card", 16, "line", 2)
+    nw = s.text(x + 16, y + 16 + dim.head, f"{total:,}", "f700", dim.head)
+    words = title[len(f"{total:,}") + 1:]
+    if phone:
+        s.text(x + 16, y + 16 + dim.head + 24, words, "m400", 16)
+    else:
+        s.text(x + 16 + nw + 8, y + 16 + dim.head, words, "m400", dim.label + 1)
+
+    top = max(c for _, c in cells)
+    lv = [mix(s.col("muted"), s.col("card"), 0.14), s.col("li"), mix(s.col("go"), s.col("li"), 0.5), s.col("go"),
+          mix(s.col("go"), s.col("line"), 0.7)]
+    by = y + 16 + head_h + 14
+    for r in range(dim.rows):
+        c0 = r * per
+        n = min(ncols, c0 + per) - c0
+        gx = x + 16 + (SIDE_LABELS if dim.side else 0)
+        gy = by + dim.label + 8
+        if dim.side:
+            for k, letter in enumerate("SMTWTFS"):
+                s.text(gx + k * dim.px + dim.cw / 2, by + dim.label - 2, letter, "m400", dim.label, "muted", "middle")
+        last_end, prev_month = -99, None
+        for col in range(c0, c0 + n):                    # month names, one per month, never crowding
+            mid = min(max(base + timedelta(days=7 * col + 3), start), cells[-1][0])
+            if mid.month == prev_month:
+                continue
+            if dim.side:
+                ly = gy + (col - c0) * dim.py + dim.ch / 2 + dim.label * 0.35
+                if ly > last_end + 20:
+                    s.text(x + 16, ly, mid.strftime("%b"), "m400", dim.label, "muted")
+                    last_end, prev_month = ly, mid.month
+            else:
+                lx = gx + (col - c0) * dim.px
+                if lx > last_end + 6:
+                    s.text(lx, by + dim.label, mid.strftime("%b"), "m400", dim.label, "muted")
+                    last_end, prev_month = lx + text_width("Mar", "m400", dim.label), mid.month
+        for d, cnt in cells:                             # every day prints its count, a quiet 0 on an empty one
+            col, row = (d - base).days // 7, (d.weekday() + 1) % 7
+            if not c0 <= col < c0 + n:
+                continue
+            cx = gx + (row if dim.side else col - c0) * dim.px
+            cy = gy + ((col - c0) if dim.side else row) * dim.py
+            fill = lv[level_of(cnt, top)]
+            s.rect(cx, cy, dim.cw, dim.ch, fill, dim.rx)
+            txt, size = count_text(cnt, dim.cw - 4, dim.num)
+            ink = mix(s.col("muted"), fill, 0.6) if cnt == 0 else ink_on(fill)
+            s.text(cx + dim.cw / 2, cy + dim.ch / 2 + size * 0.35, txt, "m400" if cnt == 0 else "m500", size,
+                   ink, "middle", extra=f'data-count="{cnt}"')
+        by += bh + BLOCK_GAP
+    ly = by - BLOCK_GAP + 12
+    lw = text_width("Less", "m400", 15) + 8 + 5 * 18 + 5 + text_width("More", "m400", 15)
+    lx = x + dim.card_w - 16 - lw
+    lx += s.text(lx, ly + 16, "Less", "m400", 15, "muted") + 8
+    for k in range(5):
+        s.rect(lx + k * 18, ly + 2, 15, 15, lv[k], 3)
+    s.text(lx + 5 * 18 + 5, ly + 16, "More", "m400", 15, "muted")
+    s.text(x + 16, ly + 16, "per day" if phone else "contributions per day", "m400", 15, "muted")
+    if s.overflow:
+        sys.exit(f"graph-{kind}: text runs past the edge: {s.overflow}")
+    suffix = ("-phone" if phone else "") + f"-{theme}"
+    with open(os.path.join(ASSETS, f"graph-{kind}{suffix}.svg"), "w", encoding="utf8") as f:
+        f.write(s.render())
+
+
 # ---------------------------------------------------------------- README
 def picture(name, alt, width="100%", height=None, phone=True):
     src = []
@@ -454,7 +611,7 @@ def picture(name, alt, width="100%", height=None, phone=True):
     return f'<picture>{"".join(src)}<img src="assets/{name}-light.svg" {dim} alt="{escape(alt, {chr(34): "&quot;"})}"></picture>'
 
 
-def readme(p):
+def readme(p, contrib):
     L = p["links"]
     first = p["name"].split()[0]
     out = []
@@ -484,12 +641,18 @@ def readme(p):
     out.append("</p>\n")
     out.append(picture("label-stack", "Tech stack") + "\n")
     out.append(picture("stack", "Tech stack. " + " ".join(f"{n}: {', '.join(i)}." for n, i in p["stack"])) + "\n")
+    out.append(picture("graph-6m", graph_title(contrib, "6m")[1]) + "\n")
+    total, title = graph_title(contrib, "12m")
+    out.append(f"<details><summary>Last 12 months: {total:,} contribution{'' if total == 1 else 's'}</summary>\n")
+    out.append(picture("graph-12m", title) + "\n")
+    out.append("</details>\n")
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf8") as f:
         f.write("\n".join(out))
 
 
 def main():
     p = json.load(open(os.path.join(ROOT, "profile.json"), encoding="utf8"))
+    contrib = json.load(open(os.path.join(HERE, "contrib.json"), encoding="utf8"))
     os.makedirs(ASSETS, exist_ok=True)
     for f in os.listdir(ASSETS):
         if f.endswith(".svg"):
@@ -501,6 +664,8 @@ def main():
             stack(p, theme, phone)
             focus_cards(p, theme, phone)
             project_cards(p, theme, phone)
+            graph(contrib, "6m", theme, phone)
+            graph(contrib, "12m", theme, phone)
             label(p, "focus", "What I'm focused on", "lx", theme, phone)
             label(p, "stack", "Tech stack", "li", theme, phone)
             label(p, "snake", "Contribution graph", "rd", theme, phone)
@@ -509,7 +674,7 @@ def main():
         badge(p, "blog", "Blog", "lx", theme)
         badge(p, "linkedin", "LinkedIn", "li", theme)
         badge(p, "email", "Email", "rd", theme)
-    readme(p)
+    readme(p, contrib)
     print("built", len(os.listdir(ASSETS)), "images and README.md")
 
 
