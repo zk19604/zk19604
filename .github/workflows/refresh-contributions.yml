@@ -1,0 +1,43 @@
+name: Refresh contribution graphs
+
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: refresh-contributions-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: python -m pip install -r scripts/requirements.txt
+
+      - name: Fetch contributions and rebuild graphs
+        run: |
+          python scripts/fetch.py
+          python scripts/build.py
+
+      - name: Publish updated graphs and totals
+        run: |
+          git add -- scripts/contrib.json 'assets/graph-*.svg' README.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh contribution graphs'
+          git push
